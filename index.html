@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeM Bid Compliance Verification Platform</title>
+  <style>
+    :root {
+      --bg: #f6f4fb;
+      --card: #ffffff;
+      --lavender-soft: #ede9fe;
+      --lavender-mid: #c4b5fd;
+      --primary: #6d28d9;
+      --primary-hover: #5b21b6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --pass-bg: #dcfce7;
+      --pass-text: #166534;
+      --fail-bg: #fee2e2;
+      --fail-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #ede9fe, #f3e8ff);
+      border: 1px solid var(--lavender-mid);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; color: #3b0764; }
+    header p { margin: 0; color: #581c87; font-size: 0.95rem; }
+    button {
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.88rem; transition: 0.15s;
+    }
+    .btn-preset { background: var(--lavender-soft); color: #4c1d95; border: 1px solid var(--lavender-mid); }
+    .btn-preset:hover { background: #ddd6fe; }
+    .btn-primary { background: var(--primary); color: #fff; padding: 11px 20px; font-size: 0.95rem; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .card-title { margin: 0; font-size: 0.98rem; font-weight: 700; color: #3b0764; }
+    .heading-select {
+      border: 1px solid var(--lavender-mid); border-radius: 8px;
+      padding: 6px 10px; font-size: 0.84rem; font-weight: 600;
+      background: var(--lavender-soft); color: #4c1d95; cursor: pointer;
+    }
+    label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: #374151; }
+    input[type="text"], input:not([type]), input[type="file"], textarea {
+      width: 100%; border: 1px solid #d1d5db; border-radius: 8px;
+      padding: 9px 11px; font-size: 0.9rem; margin-bottom: 12px; background: #fafafa;
+    }
+    textarea { min-height: 125px; resize: vertical; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .badge-Compliant { background: var(--pass-bg); color: var(--pass-text); }
+    .badge-Non-Compliant { background: var(--fail-bg); color: var(--fail-text); }
+    .badge-Needs-Review { background: var(--warn-bg); color: var(--warn-text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--lavender-soft); color: #3b0764; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI-Powered GeM Bid Compliance Verification Platform</h1>
+      <p>Agentic Evaluation Engine &bull; Make in India (MII) &bull; MSE / EMD Exemptions &bull; Auditable Clause Citations</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Tender Details</h2>
+          <select id="tenderPresetSelect" class="heading-select" onchange="onTenderPresetChange(this.value)">
+            <option value="">Tender Options</option>
+            <option value="GEM_8165661">GEM/2026/B/8165661 (Medical Equipment)</option>
+          </select>
+        </div>
+        <label>GeM Tender / Bid Number</label>
+        <input id="tender_id" value="GEM/2026/B/8165661" />
+        <label>Upload Tender PDF (Optional)</label>
+        <input type="file" id="tender_pdf" accept=".pdf,application/pdf" />
+        <label>Tender Clauses &amp; Eligibility Rules</label>
+        <textarea id="tender_context"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bidder Submission</h2>
+          <select id="bidderPresetSelect" class="heading-select" onchange="onBidderPresetChange(this.value)">
+            <option value="">Bidder Options</option>
+            <option value="A">Apex MicroSystems Pvt Ltd</option>
+            <option value="B">Horizon General Traders</option>
+            <option value="C">Deccan Enterprise Networks</option>
+          </select>
+        </div>
+        <label>Bidder Legal Name</label>
+        <input id="bidder_name" />
+        <label>Upload Bidder Bid / Declaration PDF</label>
+        <input type="file" id="bidder_pdf" accept=".pdf,application/pdf" />
+        <label>Bidder Submission &amp; Declarations (Optional if PDF uploaded)</label>
+        <textarea id="bidder_context"></textarea>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 22px;">
+      <button id="runBtn" class="btn-primary" onclick="runEvaluation()">Run Compliance Agent</button>
+    </div>
+
+    <div id="resultCard" class="card hidden" style="margin-bottom: 22px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <h2 id="resTitle" style="margin: 0; font-size: 1.15rem;"></h2>
+        <span id="resBadge" class="badge"></span>
+      </div>
+      <p id="resSummary" style="color: #374151; margin: 10px 0 14px;"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Rule / Check</th>
+            <th>Clause Ref</th>
+            <th>Tender Standard</th>
+            <th>Bidder Claim</th>
+            <th>Verdict</th>
+            <th>Agent Reason</th>
+          </tr>
+        </thead>
+        <tbody id="verdictsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0; font-size: 1.05rem;">Saved Evaluation Audit Log (SQLite)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tender ID</th>
+            <th>Bidder Name</th>
+            <th>Overall Status</th>
+            <th>Summary</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const TENDERS = {
+      GEM_8165661: {
+        id: "GEM/2026/B/8165661",
+        text:
+          "Public Tender GEM/2026/B/8165661 (Medical Equipment Procurement):\n" +
+          "1. Make in India (MII): Minimum 50% Local Content required for Class-I Local Supplier preference.\n" +
+          "2. EMD & MSE Exemption (Clause 38a): EMD of Rs. 50,000 required unless exempt. MSE EMD exemption applies ONLY to Udyam-registered manufacturers or service providers; traders are excluded.\n" +
+          "3. Annual Turnover: Minimum average annual turnover of Rs. 100 Lakhs over the last 3 financial years.\n" +
+          "4. Mandatory Annexures: Valid OEM Authorization Certificate and GeM GTC Clause 26 Land Border Sharing Declaration are mandatory."
+      }
+    };
+
+    const BIDDERS = {
+      A: {
+        bidder: "Apex MicroSystems Pvt Ltd",
+        context:
+          "Udyam Registration: Valid Micro Enterprise (Category: manufacturer).\n" +
+          "Make in India Declaration: 58% Local Content (Class-I Local Supplier).\n" +
+          "EMD Status: Rs. 0 paid (Claimed MSE Manufacturer EMD Exemption).\n" +
+          "Average Annual Turnover (3 yrs): Rs. 145 Lakhs.\n" +
+          "Documents Enclosed: OEM Authorization Certificate, Land Border Sharing Declaration."
+      },
+      B: {
+        bidder: "Horizon General Traders",
+        context:
+          "Udyam Registration: Valid Small Enterprise (Category: trader).\n" +
+          "Make in India Declaration: 52% Local Content.\n" +
+          "EMD Status: Rs. 0 paid (Claimed MSE EMD Exemption).\n" +
+          "Average Annual Turnover (3 yrs): Rs. 120 Lakhs.\n" +
+          "Documents Enclosed: OEM Authorization Certificate, Land Border Sharing Declaration."
+      },
+      C: {
+        bidder: "Deccan Enterprise Networks",
+        context:
+          "Udyam Registration: Non-MSE.\n" +
+          "Make in India Declaration: 35% Local Content (Class-II Local Supplier).\n" +
+          "EMD Status: Rs. 50,000 paid via e-BG.\n" +
+          "Average Annual Turnover (3 yrs): Rs. 92 Lakhs.\n" +
+          "Documents Enclosed: Land Border Sharing Declaration. Missing: OEM Authorization Certificate."
+      }
+    };
+
+    function loadTender(key) {
+      const t = TENDERS[key] || TENDERS.GEM_8165661;
+      document.getElementById("tender_id").value = t.id;
+      document.getElementById("tender_context").value = t.text;
+    }
+
+    function loadBidder(key) {
+      const b = BIDDERS[key] || BIDDERS.A;
+      document.getElementById("bidder_name").value = b.bidder;
+      document.getElementById("bidder_context").value = b.context;
+    }
+
+    function onTenderPresetChange(val) {
+      if (val) loadTender(val);
+    }
+
+    function onBidderPresetChange(val) {
+      if (val) loadBidder(val);
+    }
+
+    function badgeClass(status) {
+      return "badge badge-" + String(status || "").replace(/\s+/g, "-");
+    }
+
+    function renderReport(data) {
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("resTitle").textContent = `${data.bidder_name} — ${data.tender_id}`;
+      const badge = document.getElementById("resBadge");
+      badge.textContent = data.overall_status;
+      badge.className = badgeClass(data.overall_status);
+      document.getElementById("resSummary").textContent = data.summary;
+
+      const tbody = document.getElementById("verdictsBody");
+      tbody.innerHTML = "";
+      (data.verdicts || []).forEach(v => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${v.rule_name}</strong></td>
+          <td>${v.clause_ref}</td>
+          <td>${v.required_standard}</td>
+          <td>${v.bidder_claim}</td>
+          <td><span class="${badgeClass(v.status)}">${v.status}</span></td>
+          <td>${v.reason}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function runEvaluation() {
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "Evaluating with Agent...";
+      try {
+        const formData = new FormData();
+        formData.append("tender_id", document.getElementById("tender_id").value);
+        formData.append("tender_context", document.getElementById("tender_context").value);
+        formData.append("bidder_name", document.getElementById("bidder_name").value);
+        formData.append("bidder_context", document.getElementById("bidder_context").value);
+
+        const tenderFile = document.getElementById("tender_pdf").files[0];
+        const bidderFile = document.getElementById("bidder_pdf").files[0];
+        if (tenderFile) formData.append("tender_pdf", tenderFile);
+        if (bidderFile) formData.append("bidder_pdf", bidderFile);
+
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Evaluation failed");
+          return;
+        }
+        renderReport(data);
+        await loadHistory();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Compliance Agent";
+      }
+    }
+
+    async function viewReport(id) {
+      const res = await fetch(`/api/reports/${id}`);
+      if (res.ok) renderReport(await res.json());
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/reports");
+      const data = await res.json();
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = "";
+      (data.reports || []).forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>#${r.id}</td>
+          <td>${r.tender_id}</td>
+          <td>${r.bidder_name}</td>
+          <td><span class="${badgeClass(r.overall_status)}">${r.overall_status}</span></td>
+          <td>${r.summary}</td>
+          <td><button class="btn-preset" onclick="viewReport(${r.id})">Inspect</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    loadTender("GEM_8165661");
+    loadBidder("A");
+    loadHistory();
+  </script>
+</body>
+</html>
